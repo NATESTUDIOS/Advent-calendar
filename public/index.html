@@ -14,300 +14,1139 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230b2a22'/%3E%3Ccircle cx='256' cy='256' r='190' fill='%239b1c2c'/%3E%3Cpolygon fill='%23f4d27a' points='256,136 285.4,215.5 370.1,218.9 303.6,271.5 326.5,353.1 256,306 185.5,353.1 208.4,271.5 141.9,218.9 226.6,215.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fredoka:wght@500&family=Great+Vibes&family=Lobster&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --gold:#f4d27a;
   --gold-deep:#c99a3d;
-  --cream:#fff6e6;
-  --pine:#0b2a22;
-  --pine-shadow:#071c16;
-  --ink:#060f1c;
-  --ink-deep:#03080f;
-  --mist:#bfe3cf;
+  --gold-soft:#e8c368;
+  --cream:#fff8ec;
+  --mist:#c7e5d6;
+  --ink-deep:#040911;
   --ring:rgba(244,210,122,.55);
-  --shadow-1:0 6px 18px rgba(0,0,0,.35);
-  --shadow-2:0 14px 34px rgba(0,0,0,.45);
-  --shadow-3:0 26px 60px rgba(0,0,0,.55);
+
+  /* Dynamic Scenery Variables (overridden per visit by JS) */
+  --sky-top:#1f7a56;
+  --sky-mid:#0d3528;
+  --sky-low:#081f1b;
+  --sky-bottom:#040b14;
+  --moon-color:rgba(255,235,180,.28);
+  --moon-x:50%;
+  --aurora-1:rgba(66,214,156,.16);
+  --aurora-2:rgba(244,210,122,.10);
+  --ridge-far:#04120f;
+  --ridge-near:#020908;
+
+  /* Refined Font Hierarchy */
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-label:'Cinzel',serif;
+  --font-body:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
 }
+
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--ink-deep);color-scheme:dark}
 body{
   min-height:100vh;min-height:100dvh;
   color:var(--cream);
-  font-family:'Cormorant Garamond',Georgia,serif;
-  background:
-    radial-gradient(ellipse 130% 62% at 50% -10%, #2a8b62 0, #0f3a2c 34%, #0b2a22 58%, #060f1c 100%) fixed;
+  font-family:var(--font-body);
+  background:var(--ink-deep);
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
 }
-#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+
+/* ============================================================
+   DYNAMIC LAYERED SCENERY (Changes every visit)
+   ============================================================ */
+#scenery{
+  position:fixed;inset:0;
+  pointer-events:none;
+  z-index:0;
+  overflow:hidden;
+}
+#scenery .sky{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 140% 70% at var(--moon-x) -8%, var(--sky-top) 0%, var(--sky-mid) 36%, var(--sky-low) 64%, var(--sky-bottom) 100%);
+  transition:background 1s ease;
+}
+/* Subtle Aurora / Atmospheric Ribbon */
+#scenery .aurora{
+  position:absolute;inset:-10% -20% 45% -20%;
+  background:
+    radial-gradient(ellipse 60% 35% at 30% 30%, var(--aurora-1), transparent 70%),
+    radial-gradient(ellipse 55% 30% at 72% 22%, var(--aurora-2), transparent 70%);
+  filter:blur(28px);
+  opacity:.85;
+  animation:auroraDrift 16s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift{
+  0%{transform:translateX(-3%) scale(1)}
+  100%{transform:translateX(4%) scale(1.06)}
+}
+/* Moon & Halo */
+#scenery .moon-halo{
+  position:absolute;left:var(--moon-x);top:-10vmax;transform:translateX(-50%);
+  width:52vmax;height:52vmax;border-radius:50%;
+  background:radial-gradient(circle, var(--moon-color) 0%, transparent 65%);
+  filter:blur(18px);
+  animation:moonBreathe 10s ease-in-out infinite alternate;
+}
+#scenery .moon-orb{
+  position:absolute;left:var(--moon-x);top:4.5vh;transform:translateX(-50%);
+  width:clamp(42px,6vw,68px);height:clamp(42px,6vw,68px);
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #fffdf5 0%, #f8e4a8 65%, rgba(244,210,122,.2) 100%);
+  box-shadow:0 0 36px 8px var(--moon-color);
+  opacity:.82;
+}
+@keyframes moonBreathe{
+  to{opacity:.65;transform:translateX(-50%) scale(1.06)}
+}
+/* Starfield */
+#scenery .stars{position:absolute;inset:0 0 40% 0}
+#scenery .stars i{
+  position:absolute;border-radius:50%;
+  background:#fff8e6;
+  animation:starTwinkle var(--d,4s) ease-in-out var(--dl,0s) infinite;
+}
+@keyframes starTwinkle{
+  0%,100%{opacity:.15;transform:scale(.8)}
+  50%{opacity:.95;transform:scale(1.2)}
+}
+/* Dynamic SVG Horizon Ridges */
+#scenery .horizon-svg{
+  position:absolute;left:0;right:0;bottom:0;
+  width:100%;height:34vh;
+  display:block;
+}
+/* Ground Mist */
+#scenery .mist{
+  position:absolute;left:0;right:0;bottom:0;height:22vh;
+  background:linear-gradient(180deg, transparent 0%, rgba(5,12,18,.65) 48%, rgba(3,8,15,.96) 100%);
+}
+/* Village Lights */
+#scenery .lights{
+  position:absolute;left:0;right:0;bottom:13vh;height:5vh;
+}
+#scenery .lights i{
+  position:absolute;bottom:0;
+  width:4px;height:4px;border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 8px 2px rgba(244,210,122,.75);
+  animation:twinkle var(--d,3s) ease-in-out var(--dl,0s) infinite;
+}
+@keyframes twinkle{
+  0%,100%{opacity:.2;transform:scale(.75)}
+  50%{opacity:1;transform:scale(1.2)}
+}
+
+/* ============================================================
+   GLIDING SANTA & SLEIGH
+   ============================================================ */
+#santa-flight{
+  position:fixed;
+  top:9vh;
+  left:-260px;
+  width:230px;
+  height:56px;
+  pointer-events:none;
+  z-index:2;
+  opacity:0;
+  filter:drop-shadow(0 4px 12px rgba(244,210,122,.45));
+}
+#santa-flight.flying{
+  animation:santaGlide 15s cubic-bezier(.25,.1,.25,1) forwards;
+}
+@keyframes santaGlide{
+  0%{
+    opacity:0;
+    transform:translate3d(0, 14px, 0) rotate(-4deg) scale(.85);
+  }
+  8%{opacity:.92}
+  50%{
+    transform:translate3d(calc(50vw + 130px), -18px, 0) rotate(1deg) scale(1);
+  }
+  92%{opacity:.88}
+  100%{
+    opacity:0;
+    transform:translate3d(calc(100vw + 320px), 8px, 0) rotate(4deg) scale(.88);
+  }
+}
+
+/* Snowfall & Sparkles */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 #snow i{
-  position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.72;
+  position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:var(--o,.7);
   width:var(--s);height:var(--s);
   animation:fall var(--d) linear var(--dl) infinite;
-  box-shadow:0 0 6px rgba(255,255,255,.35);
 }
 @keyframes fall{to{transform:translate3d(var(--x),105vh,0)}}
-main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 16px 48px}
 
-/* --- garland --- */
-.garland{
-  display:block;width:calc(100% + 32px);margin:0 -16px;height:60px;
-  filter:drop-shadow(0 2px 6px rgba(0,0,0,.4));
+#sparkles{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#sparkles i{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 8px 2px rgba(244,210,122,.85);
+  opacity:0;
+  animation:sparkle var(--d,4s) ease-in-out var(--dl,0s) infinite;
 }
-.garland circle{animation:blink 2.6s ease-in-out infinite}
-.garland circle:nth-of-type(3n+1){animation-delay:.6s}
-.garland circle:nth-of-type(3n+2){animation-delay:1.2s}
-@keyframes blink{50%{opacity:.35}}
+@keyframes sparkle{
+  0%,100%{opacity:0;transform:scale(.4)}
+  50%{opacity:1;transform:scale(1.15)}
+}
 
-/* --- header --- */
-header{text-align:center;padding:10px 6px 30px}
+/* ============================================================
+   COMPACT, BALANCED MAIN LAYOUT
+   ============================================================ */
+main{
+  position:relative;z-index:3;
+  max-width:660px;margin:0 auto;
+  padding:10px 16px 32px;
+}
+
+/* Header */
+.ornament-top{
+  display:block;margin:2px auto 6px;
+  width:28px;height:28px;
+  filter:drop-shadow(0 0 10px rgba(244,210,122,.5));
+  animation:starBreathe 5s ease-in-out infinite;
+}
+@keyframes starBreathe{
+  0%,100%{opacity:.88;transform:rotate(0deg) scale(1)}
+  50%{opacity:1;transform:rotate(8deg) scale(1.06)}
+}
+header{text-align:center;padding:0 4px 14px}
+
+.eyebrow{
+  font-family:var(--font-label);
+  font-size:.66rem;font-weight:600;
+  letter-spacing:.32em;text-indent:.32em;
+  color:var(--gold-soft);
+  margin-bottom:6px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.eyebrow::before,.eyebrow::after{
+  content:"";display:block;height:1px;width:24px;
+  background:linear-gradient(90deg, transparent, var(--gold-soft), transparent);
+}
+
 h1{
-  font-family:'Great Vibes',cursive;font-weight:400;
-  font-size:clamp(3.2rem,16vw,5.4rem);
-  line-height:.94;letter-spacing:-.005em;
-  background:linear-gradient(180deg,#fff8d6 0%,#f4d27a 45%,#c99a3d 82%,#a06d1e 100%);
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(2.3rem,8.5vw,3.75rem);
+  line-height:1.06;letter-spacing:-.015em;
+  background:linear-gradient(180deg,#fffdf2 0%,#f6d887 52%,#c99a3d 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 4px 16px rgba(0,0,0,.5));
-  animation:shimmer 8s ease-in-out infinite;
-  background-size:100% 200%;
 }
-@keyframes shimmer{
-  0%,100%{background-position:0 0}
-  50%{background-position:0 100%}
-}
-.sub{
-  font-family:'Cinzel',serif;font-size:.76rem;font-weight:500;
-  letter-spacing:.34em;text-indent:.34em;
-  color:var(--mist);margin-top:16px;
-}
+
 #welcome{
-  font-size:1.24rem;line-height:1.5;font-style:italic;
-  max-width:32ch;margin:18px auto 0;color:#fdebd0;
-  opacity:.92;
+  font-family:var(--font-display);
+  font-style:italic;font-weight:400;
+  font-size:clamp(1rem,3.4vw,1.15rem);
+  line-height:1.45;
+  max-width:38ch;margin:8px auto 0;
+  color:rgba(255,246,230,.9);
 }
+
 .header-actions{
-  display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
-  margin-top:22px;
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+  margin-top:12px;
 }
 #install,#notify{
-  padding:12px 24px;border-radius:99px;
-  border:1.5px solid var(--gold);background:rgba(0,0,0,.3);
-  color:var(--gold);font:700 .72rem 'Cinzel',serif;letter-spacing:.2em;
-  cursor:pointer;transition:transform .15s, background .15s, box-shadow .15s;
-  box-shadow:0 4px 14px rgba(244,210,122,.15);
+  padding:8px 18px;border-radius:99px;
+  border:1px solid rgba(244,210,122,.6);
+  background:rgba(8,18,24,.45);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:var(--gold);
+  font:600 .64rem var(--font-label);
+  letter-spacing:.18em;
+  cursor:pointer;
+  transition:transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
 #install{display:none}
-#install:hover,#notify:hover{background:rgba(244,210,122,.12);box-shadow:0 6px 20px rgba(244,210,122,.28)}
+#install:hover,#notify:hover{
+  background:rgba(244,210,122,.16);
+  border-color:var(--gold);
+  box-shadow:0 4px 16px rgba(244,210,122,.22);
+}
 #install:active,#notify:active{transform:scale(.96)}
 #notify[disabled]{opacity:.55;cursor:not-allowed}
 
-/* --- grid --- */
+.notify-note{
+  font-size:.74rem;color:rgba(199,229,214,.62);
+  margin-top:6px;
+}
+
+/* ============================================================
+   JOURNEY CARD (Compact & Rich)
+   ============================================================ */
+.journey{
+  position:relative;
+  margin:0 auto 18px;
+  max-width:540px;
+  padding:13px 18px 14px;
+  border-radius:18px;
+  background:linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+  border:1px solid rgba(244,210,122,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 10px 26px rgba(0,0,0,.32);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.journey-top{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+}
+.journey-label{
+  font-family:var(--font-label);font-size:.6rem;font-weight:600;
+  letter-spacing:.26em;color:var(--gold-soft);
+}
+.journey-count{
+  font-family:var(--font-display);font-weight:700;
+  font-size:1.45rem;line-height:1;color:var(--gold);
+}
+.journey-count small{
+  font-family:var(--font-body);font-weight:500;
+  font-size:.76rem;color:rgba(255,248,236,.6);
+  margin-left:3px;
+}
+.journey-bar{
+  position:relative;
+  height:5px;border-radius:99px;
+  background:rgba(255,255,255,.09);
+  overflow:hidden;
+  margin:8px 0 9px;
+}
+.journey-bar span{
+  position:absolute;inset:0 auto 0 0;width:0%;
+  border-radius:99px;
+  background:linear-gradient(90deg, var(--gold-deep), #ffe599);
+  box-shadow:0 0 10px rgba(244,210,122,.6);
+  transition:width .8s cubic-bezier(.2,.7,.2,1);
+}
+.journey-bottom{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;
+}
+.journey-sub{
+  font-size:.82rem;line-height:1.35;
+  color:rgba(255,248,236,.82);
+}
+.journey-sub strong{color:var(--gold);font-weight:600}
+.countdown{
+  font-family:var(--font-label);
+  font-size:.58rem;letter-spacing:.18em;
+  color:var(--mist);
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:99px;
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(244,210,122,.18);
+}
+.countdown b{
+  font-family:var(--font-body);font-weight:600;
+  font-size:.82rem;letter-spacing:0;
+  color:var(--gold);
+}
+.countdown em{font-style:normal;opacity:.75}
+
+/* ============================================================
+   ADVENT CALENDAR GRID
+   ============================================================ */
+.calendar-head{
+  display:flex;align-items:center;justify-content:space-between;
+  max-width:540px;margin:0 auto 10px;padding:0 2px;
+}
+.calendar-head .label{
+  font-family:var(--font-label);
+  font-size:.64rem;font-weight:600;
+  letter-spacing:.26em;color:var(--mist);
+}
+.calendar-head .count{
+  font-size:.78rem;font-weight:500;
+  color:var(--gold-soft);
+}
+
 .grid{
   display:grid;
   grid-template-columns:repeat(5,1fr);
-  gap:11px;
-  padding:6px 2px;
-  max-width:600px;margin:0 auto;
+  gap:9px;
+  max-width:540px;margin:0 auto;
 }
 .tile{
   --r:14px;
   position:relative;
   aspect-ratio:1;
-  min-height:56px;
-  border:1.5px solid rgba(255,255,255,.28);
+  min-height:54px;
+  border:1.5px solid rgba(255,255,255,.26);
   border-radius:var(--r);
-  background:
-    linear-gradient(155deg,var(--c2) 0%,var(--c1) 100%);
+  background:linear-gradient(155deg,var(--c2) 0%,var(--c1) 100%);
   color:var(--tx);
   text-decoration:none;
   font:inherit;
   cursor:pointer;
-  display:grid;place-items:center;align-content:center;gap:0;
+  display:grid;place-items:center;align-content:center;
   overflow:hidden;
   transform:rotate(var(--rot));
   box-shadow:
-    0 8px 18px rgba(0,0,0,.42),
-    inset 0 1px 0 rgba(255,255,255,.12),
-    inset 0 -8px 20px rgba(0,0,0,.2);
+    0 6px 14px rgba(0,0,0,.4),
+    inset 0 1px 0 rgba(255,255,255,.15),
+    inset 0 -6px 14px rgba(0,0,0,.22);
   opacity:0;
-  animation:pop .55s cubic-bezier(.2,1.3,.4,1) calc(var(--k)*30ms) forwards;
-  transition:transform .2s ease, box-shadow .2s ease, filter .2s ease;
+  animation:pop .5s cubic-bezier(.2,1.25,.4,1) calc(var(--k)*24ms) forwards;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, filter .22s ease, border-color .22s ease;
   isolation:isolate;
 }
 @keyframes pop{
-  from{opacity:0;transform:scale(.55) rotate(var(--rot))}
+  from{opacity:0;transform:scale(.6) rotate(var(--rot))}
   to{opacity:1;transform:scale(1) rotate(var(--rot))}
 }
 .tile[data-s="0"]{--r:50%}
 .tile[data-s="2"]{--r:50% 50% 12px 12px}
-.tile[data-s="3"]{--r:4px 22px 4px 22px}
-.tile[data-s="4"]{--r:22px 4px 22px 4px}
+.tile[data-s="3"]{--r:4px 20px 4px 20px}
+.tile[data-s="4"]{--r:20px 4px 20px 4px}
 .tile::before{
   content:"";position:absolute;inset:0;opacity:.2;pointer-events:none;z-index:0;
   background:var(--pat);
 }
-.tile[data-p="0"]{--pat:radial-gradient(circle,var(--ac) 1.4px,transparent 2px) 0 0/10px 10px}
-.tile[data-p="1"]{--pat:repeating-linear-gradient(45deg,var(--ac) 0 1px,transparent 1px 9px)}
+.tile[data-p="0"]{--pat:radial-gradient(circle,var(--ac) 1.3px,transparent 2px) 0 0/9px 9px}
+.tile[data-p="1"]{--pat:repeating-linear-gradient(45deg,var(--ac) 0 1px,transparent 1px 8px)}
 .tile[data-p="2"]{--pat:radial-gradient(circle at 50% 120%,var(--ac),transparent 60%)}
+
+/* Opened golden dot */
+.tile:not(.locked)::after{
+  content:"";position:absolute;top:6px;right:6px;z-index:2;
+  width:5px;height:5px;border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 6px rgba(244,210,122,.9);
+}
+.tile.locked::after{display:none}
+
 .tile b{
   position:relative;z-index:1;
-  font-weight:400;
-  font-size:clamp(1.5rem,7.4vw,2.35rem);
+  font-weight:700;
+  font-size:clamp(1.35rem,6vw,2rem);
   line-height:1;color:var(--ac);
-  text-shadow:0 1px 10px rgba(0,0,0,.55);
-  font-family:var(--hf);
+  text-shadow:0 2px 8px rgba(0,0,0,.5);
+  font-family:var(--hf, var(--font-display));
 }
 .tile em{
   position:relative;z-index:1;
-  font-style:normal;font-size:.82rem;line-height:1;margin-top:4px;
-  filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));
+  font-style:normal;font-size:.78rem;line-height:1;margin-top:3px;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));
 }
-.tile:is(a):hover{
-  transform:rotate(var(--rot)) translateY(-3px) scale(1.02);
+
+/* Unlocked hover & active */
+.tile:not(.locked):hover{
+  transform:rotate(0deg) translateY(-3px) scale(1.04);
+  border-color:rgba(244,210,122,.65);
   box-shadow:
-    0 14px 26px rgba(0,0,0,.5),
-    0 0 0 1.5px rgba(244,210,122,.35),
-    inset 0 1px 0 rgba(255,255,255,.18);
+    0 12px 22px rgba(0,0,0,.48),
+    0 0 0 1.5px rgba(244,210,122,.4),
+    inset 0 1px 0 rgba(255,255,255,.22);
 }
-.tile:is(a):active{
-  transform:rotate(var(--rot)) scale(.94);
-  box-shadow:0 6px 12px rgba(0,0,0,.5);
+.tile:not(.locked):active{
+  transform:scale(.95);
 }
 .tile:focus-visible{
-  outline:3px solid var(--gold);
+  outline:2.5px solid var(--gold);
   outline-offset:3px;
-  box-shadow:
-    0 0 0 6px var(--ring),
-    0 14px 26px rgba(0,0,0,.5);
 }
+
+/* ============================================================
+   LOCKED TILES — Visible, Mysterious & Interactive
+   ============================================================ */
 .tile.locked{
-  filter:saturate(.22) brightness(.58);
-  cursor:not-allowed;
-  box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.05),
-    0 6px 12px rgba(0,0,0,.3);
+  opacity:1;
+  filter:saturate(.38) brightness(.74);
+  cursor:pointer;
+  border-color:rgba(255,255,255,.16);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05), 0 5px 10px rgba(0,0,0,.3);
 }
-.tile.locked em{opacity:.75}
-.tile.locked:hover{transform:rotate(var(--rot))}
-.tile.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
-@keyframes shake{
-  10%,90%{transform:rotate(var(--rot)) translateX(-3px)}
-  20%,80%{transform:rotate(var(--rot)) translateX(4px)}
-  30%,50%,70%{transform:rotate(var(--rot)) translateX(-6px)}
-  40%,60%{transform:rotate(var(--rot)) translateX(6px)}
+.tile.locked:hover{
+  filter:saturate(.52) brightness(.84);
+  border-color:rgba(244,210,122,.35);
+  transform:rotate(var(--rot)) translateY(-1.5px);
 }
+.tile-lock-badge{
+  position:absolute;top:5px;right:5px;z-index:3;
+  width:16px;height:16px;border-radius:50%;
+  background:rgba(4,9,17,.68);
+  border:1px solid rgba(244,210,122,.32);
+  display:grid;place-items:center;
+  color:var(--gold-soft);
+}
+.tile-lock-badge svg{width:9px;height:9px}
+
+/* Lock Jiggle Animation when clicked */
+.tile.lock-jiggle{
+  animation:lockJiggle .55s cubic-bezier(.36,.07,.19,.97) both !important;
+}
+@keyframes lockJiggle{
+  0%,100%{transform:rotate(var(--rot)) scale(1)}
+  15%{transform:rotate(calc(var(--rot) - 6deg)) scale(1.04)}
+  30%{transform:rotate(calc(var(--rot) + 6deg)) scale(1.04)}
+  45%{transform:rotate(calc(var(--rot) - 4deg)) scale(1.02)}
+  60%{transform:rotate(calc(var(--rot) + 4deg)) scale(1.02)}
+  75%{transform:rotate(calc(var(--rot) - 2deg))}
+}
+
+/* Today's Tile */
 .tile.today{
   border-color:var(--gold);
   box-shadow:
-    0 0 0 3px rgba(244,210,122,.35),
-    0 0 30px rgba(244,210,122,.5),
-    inset 0 1px 0 rgba(255,255,255,.2);
+    0 0 0 2.5px rgba(244,210,122,.4),
+    0 0 24px rgba(244,210,122,.5),
+    inset 0 1px 0 rgba(255,255,255,.25);
   animation:
-    pop .55s calc(var(--k)*30ms) forwards,
+    pop .5s calc(var(--k)*24ms) forwards,
     beat 2.6s 1s ease-in-out infinite;
 }
 @keyframes beat{
   50%{
     box-shadow:
-      0 0 0 8px rgba(244,210,122,.12),
-      0 0 44px rgba(244,210,122,.75),
-      inset 0 1px 0 rgba(255,255,255,.2);
+      0 0 0 6px rgba(244,210,122,.14),
+      0 0 34px rgba(244,210,122,.75),
+      inset 0 1px 0 rgba(255,255,255,.25);
   }
 }
 .tile.today::after{
   content:"TODAY";
-  position:absolute;top:4px;z-index:2;
-  font:700 .46rem/1 'Cinzel',serif;
-  letter-spacing:.16em;
+  top:4px;right:auto;left:50%;transform:translateX(-50%);
+  width:auto;height:auto;background:none;box-shadow:none;
+  font:700 .44rem/1 var(--font-label);
+  letter-spacing:.14em;
   color:var(--gold);
-  text-shadow:0 1px 4px rgba(0,0,0,.6);
+  text-shadow:0 1px 4px rgba(0,0,0,.7);
 }
-.f-script{--hf:'Great Vibes',cursive}
-.f-serif{--hf:'Playfair Display',serif}
+
+/* Harmonized Tile Numeral Fonts */
+.f-script,.f-lobster{--hf:'Playfair Display',serif;font-style:italic}
+.f-serif,.f-corm,.f-fredoka{--hf:'Playfair Display',serif}
 .f-cinzel{--hf:'Cinzel',serif}
-.f-corm{--hf:'Cormorant Garamond',serif}
-.f-lobster{--hf:'Lobster',cursive}
-.f-fredoka{--hf:'Fredoka',sans-serif}
-.f-script b{font-size:clamp(2rem,9.5vw,3rem)}
+
 footer{
-  text-align:center;padding:34px 0 8px;
-  font-size:1rem;font-style:italic;
-  color:rgba(191,227,207,.75);
-  letter-spacing:.02em;
+  text-align:center;padding:22px 0 4px;
+  font-family:var(--font-display);font-style:italic;
+  font-size:.92rem;
+  color:rgba(199,229,214,.72);
 }
+footer::before{
+  content:"✦";
+  display:block;
+  color:var(--gold-soft);
+  font-size:.75rem;
+  margin-bottom:8px;
+  opacity:.75;
+}
+
+/* ============================================================
+   BEAUTIFUL "WAIT TILL..." LOCK MODAL
+   ============================================================ */
+.lock-modal-backdrop{
+  position:fixed;inset:0;z-index:20;
+  background:rgba(3,8,15,.72);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  display:grid;place-items:center;
+  padding:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity .28s ease;
+}
+.lock-modal-backdrop.open{
+  opacity:1;pointer-events:auto;
+}
+.lock-modal{
+  position:relative;
+  width:100%;max-width:350px;
+  padding:28px 24px 24px;
+  border-radius:24px;
+  text-align:center;
+  background:linear-gradient(165deg, rgba(20,44,38,.94) 0%, rgba(8,18,26,.97) 100%);
+  border:1px solid rgba(244,210,122,.4);
+  box-shadow:
+    0 24px 60px rgba(0,0,0,.65),
+    inset 0 1px 0 rgba(255,255,255,.15);
+  transform:translateY(16px) scale(.94);
+  transition:transform .32s cubic-bezier(.2,.9,.3,1);
+}
+.lock-modal-backdrop.open .lock-modal{
+  transform:translateY(0) scale(1);
+}
+.lock-icon-wrap{
+  width:64px;height:64px;margin:0 auto 14px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, rgba(244,210,122,.24), rgba(244,210,122,.05));
+  border:1px solid rgba(244,210,122,.45);
+  display:grid;place-items:center;
+  box-shadow:0 0 28px rgba(244,210,122,.22);
+}
+.lock-svg{
+  width:30px;height:30px;
+  color:var(--gold);
+  overflow:visible;
+}
+.lock-modal-backdrop.open .lock-shackle{
+  animation:shackleTug .85s .15s cubic-bezier(.34,1.56,.64,1) both;
+  transform-origin:16px 11px;
+}
+@keyframes shackleTug{
+  0%{transform:translateY(0) rotate(0deg)}
+  25%{transform:translateY(-3.5px) rotate(-6deg)}
+  45%{transform:translateY(0) rotate(4deg)}
+  65%{transform:translateY(-2px) rotate(-2deg)}
+  85%,100%{transform:translateY(0) rotate(0deg)}
+}
+.lock-day-pill{
+  display:inline-block;
+  font-family:var(--font-label);font-size:.6rem;font-weight:600;
+  letter-spacing:.24em;
+  color:var(--gold);
+  background:rgba(244,210,122,.12);
+  border:1px solid rgba(244,210,122,.28);
+  padding:4px 12px;border-radius:99px;
+  margin-bottom:10px;
+}
+.lock-modal h2{
+  font-family:var(--font-display);font-weight:600;
+  font-size:1.55rem;line-height:1.18;
+  color:var(--cream);
+  margin-bottom:8px;
+}
+.lock-modal p{
+  font-size:.88rem;line-height:1.5;
+  color:rgba(255,248,236,.78);
+  margin-bottom:16px;
+}
+.lock-wait-box{
+  display:flex;justify-content:center;gap:12px;
+  padding:12px 14px;margin-bottom:18px;
+  border-radius:14px;
+  background:rgba(0,0,0,.32);
+  border:1px solid rgba(244,210,122,.18);
+}
+.lock-wait-unit{
+  min-width:54px;
+}
+.lock-wait-unit b{
+  display:block;
+  font-family:var(--font-display);font-size:1.45rem;font-weight:700;
+  line-height:1.1;color:var(--gold);
+}
+.lock-wait-unit span{
+  font-family:var(--font-label);font-size:.54rem;
+  letter-spacing:.18em;color:var(--mist);
+}
+.lock-close-btn{
+  width:100%;padding:11px 18px;
+  border-radius:99px;
+  border:1px solid var(--gold);
+  background:linear-gradient(180deg, rgba(244,210,122,.22), rgba(244,210,122,.1));
+  color:var(--gold);
+  font:600 .68rem var(--font-label);
+  letter-spacing:.22em;
+  cursor:pointer;
+  transition:background .18s, transform .15s;
+}
+.lock-close-btn:hover{background:rgba(244,210,122,.28)}
+.lock-close-btn:active{transform:scale(.97)}
+
 .toast{
   position:fixed;left:50%;
-  bottom:calc(24px + env(safe-area-inset-bottom));
+  bottom:calc(20px + env(safe-area-inset-bottom));
   transform:translate(-50%,30px);
   opacity:0;pointer-events:none;z-index:9;
   background:rgba(10,20,30,.94);
   color:var(--cream);
   border:1px solid var(--gold);
-  padding:12px 22px;border-radius:99px;
-  font-size:1.02rem;
+  padding:10px 20px;border-radius:99px;
+  font-size:.9rem;
   transition:opacity .3s, transform .3s;
   white-space:nowrap;
+  max-width:calc(100vw - 32px);
+  overflow:hidden;text-overflow:ellipsis;
   box-shadow:0 12px 30px rgba(0,0,0,.5);
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@media (min-width:480px){
-  .grid{grid-template-columns:repeat(5,1fr);gap:14px}
-}
-@media (min-width:560px){
-  main{padding:0 22px 56px}
-  .garland{width:calc(100% + 44px);margin:0 -22px}
-  .grid{gap:16px;max-width:560px}
-}
-@media (min-width:760px){
-  .grid{grid-template-columns:repeat(5,1fr);gap:18px;max-width:600px}
-  h1{font-size:clamp(4.4rem,10vw,6.2rem)}
-  header{padding:14px 6px 40px}
-  #welcome{font-size:1.32rem}
+
+@media (min-width:520px){
+  .grid{gap:12px}
+  main{padding:14px 20px 38px}
 }
 @media (prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
+  *,*::before,*::after{animation:none!important;transition:none!important}
   .tile{opacity:1}
-  .tile.today{box-shadow:0 0 0 3px rgba(244,210,122,.45), 0 0 30px rgba(244,210,122,.55)}
-  #snow{display:none}
-  h1{filter:drop-shadow(0 4px 16px rgba(0,0,0,.5))}
+  #snow,#sparkles,#santa-flight,#scenery .aurora,#scenery .lights{display:none}
 }
 </style>
 </head>
 <body>
-<div id="snow" aria-hidden="true"></div>
-<main>
-  <svg class="garland" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M-5 8 Q50 46 100 12 T200 12 T300 12 T405 12" fill="none" stroke="#2f5a46" stroke-width="2.5"/>
-    <circle cx="26" cy="27" r="5" fill="#ff5470"/>
-    <circle cx="62" cy="31" r="5" fill="#ffd166"/>
-    <circle cx="100" cy="14" r="5" fill="#7cf0a9"/>
-    <circle cx="138" cy="29" r="5" fill="#ff5470"/>
-    <circle cx="176" cy="27" r="5" fill="#ffd166"/>
-    <circle cx="214" cy="14" r="5" fill="#7cf0a9"/>
-    <circle cx="252" cy="29" r="5" fill="#ff5470"/>
-    <circle cx="288" cy="31" r="5" fill="#ffd166"/>
-    <circle cx="326" cy="14" r="5" fill="#7cf0a9"/>
-    <circle cx="364" cy="27" r="5" fill="#ff5470"/>
+
+<!-- ========== DYNAMIC SCENERY ========== -->
+<div id="scenery" aria-hidden="true">
+  <div class="sky"></div>
+  <div class="aurora"></div>
+  <div class="stars" id="scenery-stars"></div>
+  <div class="moon-halo"></div>
+  <div class="moon-orb"></div>
+  <svg class="horizon-svg" id="horizon-svg" viewBox="0 0 1440 320" preserveAspectRatio="none"></svg>
+  <div class="mist"></div>
+  <div class="lights" id="scenery-lights"></div>
+</div>
+
+<!-- ========== GLIDING SANTA & REINDEER ========== -->
+<div id="santa-flight" aria-hidden="true">
+  <svg viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Stardust trail -->
+    <path d="M2 46 Q 42 42, 74 44" stroke="url(#trailGrad)" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 5"/>
+    <!-- Sleigh -->
+    <path d="M58 46 C64 46, 68 36, 76 36 L98 36 C103 36, 106 42, 106 46 Z" fill="#f4d27a"/>
+    <path d="M52 50 Q78 52, 112 48 M64 46 L62 50 M98 46 L100 50" stroke="#f4d27a" stroke-width="2" stroke-linecap="round"/>
+    <!-- Santa silhouette -->
+    <circle cx="84" cy="28" r="5" fill="#fff6e6"/>
+    <path d="M77 36 C77 31, 91 31, 91 36 Z" fill="#f4d27a"/>
+    <path d="M81 24 L86 20 L88 25 Z" fill="#f4d27a"/>
+    <!-- Reins -->
+    <path d="M104 39 Q142 42, 224 34" stroke="rgba(244,210,122,0.55)" stroke-width="1"/>
+    <!-- Reindeer 1 (Back) -->
+    <g transform="translate(142,24)">
+      <ellipse cx="14" cy="14" rx="9" ry="4.5" fill="#f4d27a"/>
+      <path d="M20 12 L25 5 L29 6 L24 14 Z" fill="#f4d27a"/>
+      <path d="M25 5 L24 0 M26 5 L29 1" stroke="#f4d27a" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M8 17 L5 25 M12 18 L11 26 M18 17 L21 25 M21 16 L25 23" stroke="#f4d27a" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <!-- Reindeer 2 (Middle) -->
+    <g transform="translate(182,20)">
+      <ellipse cx="14" cy="14" rx="9" ry="4.5" fill="#f4d27a"/>
+      <path d="M20 12 L25 5 L29 6 L24 14 Z" fill="#f4d27a"/>
+      <path d="M25 5 L24 0 M26 5 L29 1" stroke="#f4d27a" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M8 17 L5 25 M12 18 L11 26 M18 17 L21 25 M21 16 L25 23" stroke="#f4d27a" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+    <!-- Reindeer 3 (Rudolph Lead) -->
+    <g transform="translate(220,16)">
+      <ellipse cx="14" cy="14" rx="9" ry="4.5" fill="#f4d27a"/>
+      <path d="M20 12 L25 5 L29 6 L24 14 Z" fill="#f4d27a"/>
+      <path d="M25 5 L24 0 M26 5 L29 1" stroke="#f4d27a" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M8 17 L5 25 M12 18 L11 26 M18 17 L21 25 M21 16 L25 23" stroke="#f4d27a" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="30" cy="6" r="2.2" fill="#ff5c5c"/>
+    </g>
+    <defs>
+      <linearGradient id="trailGrad" x1="0" y1="0" x2="74" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#f4d27a" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#f4d27a" stop-opacity="0.8"/>
+      </linearGradient>
+    </defs>
   </svg>
+</div>
+
+<div id="snow" aria-hidden="true"></div>
+<div id="sparkles" aria-hidden="true"></div>
+
+<main>
+  <svg class="ornament-top" viewBox="0 0 40 40" aria-hidden="true">
+    <polygon points="20,2 23.5,14 36,14 26,22 30,35 20,27 10,35 14,22 4,14 16.5,14"
+             fill="none" stroke="#f4d27a" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="20" cy="20" r="2.2" fill="#f4d27a"/>
+  </svg>
+
   <header>
+    <p class="eyebrow" id="scenery-name">THE CHRISTMAS COLLECTION</p>
     <h1>25 Days of Christmas</h1>
-    <p class="sub">AN ADVENT OF LITTLE ARTWORKS</p>
-    <p id="welcome">Welcome in from the cold. A new Christmas scene opens every day.</p>
+    <p id="welcome">A little wonder, a little warmth, and a quiet moment of magic each day.</p>
     <div class="header-actions">
-      <button id="install" type="button">INSTALL THE APP</button>
-      <button id="notify" type="button">NOTIFY ME</button>
+      <button id="install" type="button">INSTALL APP</button>
+      <button id="notify" type="button">DAILY REMINDER</button>
     </div>
+    <p class="notify-note">Gentle daily reminders when you visit — iOS alerts arrive while open.</p>
   </header>
+
+  <!-- ========== JOURNEY ========== -->
+  <section class="journey" aria-label="Christmas journey progress">
+    <div class="journey-top">
+      <span class="journey-label">YOUR CHRISTMAS JOURNEY</span>
+      <span class="journey-count" id="journey-count">0<small>/ 25</small></span>
+    </div>
+    <div class="journey-bar" role="progressbar" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="journey-bar">
+      <span id="journey-fill"></span>
+    </div>
+    <div class="journey-bottom">
+      <div class="journey-sub" id="journey-sub">The first keepsake unlocks on December 1.</div>
+      <div class="countdown" id="countdown" hidden>
+        <span>CHRISTMAS IN</span>
+        <b id="cd-days">–</b><em>D</em>
+        <b id="cd-hours">–</b><em>H</em>
+        <b id="cd-mins">–</b><em>M</em>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CALENDAR ========== -->
+  <div class="calendar-head">
+    <span class="label">ADVENT DOORS</span>
+    <span class="count" id="calendar-count">— / 25 open</span>
+  </div>
   <nav class="grid" id="grid" aria-label="Advent calendar"></nav>
-  <footer>Open a door a day. Come back for the next one.</footer>
+
+  <footer>One door a day, crafted with warmth. Come back tomorrow for the next.</footer>
 </main>
+
+<!-- ========== LOCKED DAY MODAL ========== -->
+<div class="lock-modal-backdrop" id="lock-modal" role="dialog" aria-modal="true" aria-labelledby="lock-modal-title">
+  <div class="lock-modal">
+    <div class="lock-icon-wrap">
+      <svg class="lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path class="lock-shackle" d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        <rect x="4" y="11" width="16" height="10" rx="2.5" fill="rgba(244,210,122,0.16)"/>
+        <circle cx="12" cy="15.5" r="1.2" fill="currentColor"/>
+        <path d="M12 16.7v1.8"/>
+      </svg>
+    </div>
+    <div class="lock-day-pill" id="lock-day-pill">DECEMBER —</div>
+    <h2 id="lock-modal-title">Patience, Magic Takes Time</h2>
+    <p id="lock-modal-desc">This door is still wrapped in winter starlight. Come back on December — to open it.</p>
+    <div class="lock-wait-box" id="lock-wait-box">
+      <div class="lock-wait-unit"><b id="lw-days">0</b><span>DAYS</span></div>
+      <div class="lock-wait-unit"><b id="lw-hours">0</b><span>HOURS</span></div>
+      <div class="lock-wait-unit"><b id="lw-mins">0</b><span>MINS</span></div>
+    </div>
+    <button type="button" class="lock-close-btn" id="lock-close-btn">I'LL WAIT FOR THE MAGIC</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="js/notify.js"></script>
 <script src="data/days.js"></script>
 <script src="js/calendar.js"></script>
+
+<script>
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var small = innerWidth < 600;
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pct() { return (Math.random() * 100).toFixed(1) + '%'; }
+
+  /* ============================================================
+     1. UNIQUE SCENERY ON EVERY VISIT
+     ============================================================ */
+  var scenes = [
+    {
+      name: 'NORTHERN LIGHTS EDITION',
+      skyTop: '#1d7a5f', skyMid: '#0c3633', skyLow: '#071b24', skyBottom: '#030811',
+      moonColor: 'rgba(180,255,225,0.28)', moonX: '24%',
+      aurora1: 'rgba(56,232,168,0.22)', aurora2: 'rgba(120,180,255,0.16)',
+      ridgeFar: '#041416', ridgeNear: '#02090b',
+      silhouette: 'pines'
+    },
+    {
+      name: 'MIDNIGHT PINE EDITION',
+      skyTop: '#246b4c', skyMid: '#0d3324', skyLow: '#071c15', skyBottom: '#030908',
+      moonColor: 'rgba(255,234,175,0.28)', moonX: '76%',
+      aurora1: 'rgba(244,210,122,0.14)', aurora2: 'rgba(52,168,118,0.14)',
+      ridgeFar: '#04120d', ridgeNear: '#020806',
+      silhouette: 'mountains'
+    },
+    {
+      name: 'STARLIT VELVET EDITION',
+      skyTop: '#283c75', skyMid: '#121d42', skyLow: '#090f24', skyBottom: '#040610',
+      moonColor: 'rgba(255,242,204,0.3)', moonX: '50%',
+      aurora1: 'rgba(148,163,255,0.18)', aurora2: 'rgba(244,210,122,0.14)',
+      ridgeFar: '#060b1c', ridgeNear: '#03050e',
+      silhouette: 'village'
+    },
+    {
+      name: 'FROST & HEARTH EDITION',
+      skyTop: '#5c2838', skyMid: '#2b1322', skyLow: '#140a16', skyBottom: '#07040a',
+      moonColor: 'rgba(255,214,170,0.28)', moonX: '32%',
+      aurora1: 'rgba(244,162,122,0.18)', aurora2: 'rgba(244,210,122,0.14)',
+      ridgeFar: '#120812', ridgeNear: '#080308',
+      silhouette: 'pines'
+    },
+    {
+      name: 'TWILIGHT SOLSTICE EDITION',
+      skyTop: '#1b5e63', skyMid: '#0e323b', skyLow: '#071921', skyBottom: '#03090e',
+      moonColor: 'rgba(224,247,255,0.28)', moonX: '68%',
+      aurora1: 'rgba(100,220,230,0.18)', aurora2: 'rgba(244,210,122,0.12)',
+      ridgeFar: '#041117', ridgeNear: '#02080b',
+      silhouette: 'mountains'
+    }
+  ];
+
+  // Pick a scene different from the previous visit
+  var lastIdx = parseInt(sessionStorage.getItem('advent_scene_idx') || '-1', 10);
+  var sceneIdx = Math.floor(Math.random() * scenes.length);
+  if (sceneIdx === lastIdx) sceneIdx = (sceneIdx + 1) % scenes.length;
+  sessionStorage.setItem('advent_scene_idx', String(sceneIdx));
+  var scene = scenes[sceneIdx];
+
+  var rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--sky-top', scene.skyTop);
+  rootStyle.setProperty('--sky-mid', scene.skyMid);
+  rootStyle.setProperty('--sky-low', scene.skyLow);
+  rootStyle.setProperty('--sky-bottom', scene.skyBottom);
+  rootStyle.setProperty('--moon-color', scene.moonColor);
+  rootStyle.setProperty('--moon-x', scene.moonX);
+  rootStyle.setProperty('--aurora-1', scene.aurora1);
+  rootStyle.setProperty('--aurora-2', scene.aurora2);
+
+  var eyebrowEl = document.getElementById('scenery-name');
+  if (eyebrowEl) eyebrowEl.textContent = scene.name;
+
+  // Generate unique procedural horizon SVG (mountains, pines, or rolling hills)
+  var horizonSvg = document.getElementById('horizon-svg');
+  if (horizonSvg) {
+    var farPts = ['0,320'];
+    var nearPts = ['0,320'];
+    var steps = 18;
+    for (var s = 0; s <= steps; s++) {
+      var x = (s / steps) * 1440;
+      var farY = scene.silhouette === 'mountains'
+        ? 110 + Math.sin(s * 1.3 + rand(0, 1)) * 55 + rand(-18, 18)
+        : 165 + Math.sin(s * 0.9 + rand(0, 1)) * 35 + rand(-15, 15);
+      var nearY = 215 + Math.cos(s * 1.1 + rand(0, 1)) * 28 + rand(-10, 10);
+      farPts.push(x.toFixed(0) + ',' + farY.toFixed(0));
+      nearPts.push(x.toFixed(0) + ',' + nearY.toFixed(0));
+    }
+    farPts.push('1440,320');
+    nearPts.push('1440,320');
+
+    var trees = '';
+    var treeCount = scene.silhouette === 'pines' ? 38 : 22;
+    for (var t = 0; t < treeCount; t++) {
+      var tx = rand(10, 1430);
+      var th = rand(38, 86);
+      var tw = th * 0.42;
+      var ty = 255 + rand(-18, 18);
+      trees += '<polygon points="' + tx.toFixed(0) + ',' + (ty - th).toFixed(0) + ' ' +
+        (tx - tw).toFixed(0) + ',' + ty.toFixed(0) + ' ' +
+        (tx + tw).toFixed(0) + ',' + ty.toFixed(0) + '" fill="' + scene.ridgeNear + '"/>';
+    }
+
+    horizonSvg.innerHTML =
+      '<polygon points="' + farPts.join(' ') + '" fill="' + scene.ridgeFar + '" opacity="0.88"/>' +
+      '<polygon points="' + nearPts.join(' ') + '" fill="' + scene.ridgeNear + '"/>' +
+      trees;
+  }
+
+  /* ---------- Stars, Lights, Snow & Sparkles ---------- */
+  if (!reduce) {
+    var starsEl = document.getElementById('scenery-stars');
+    var starHtml = '';
+    var starCount = small ? 26 : 44;
+    for (var st = 0; st < starCount; st++) {
+      var sz = rand(1.2, 2.8).toFixed(1);
+      starHtml += '<i style="left:' + pct() + ';top:' + rand(2, 58).toFixed(1) + '%' +
+        ';width:' + sz + 'px;height:' + sz + 'px' +
+        ';--d:' + rand(2.5, 6).toFixed(1) + 's;--dl:-' + rand(0, 5).toFixed(1) + 's"></i>';
+    }
+    starsEl.innerHTML = starHtml;
+
+    var lights = document.getElementById('scenery-lights');
+    var n = small ? 16 : 26, lHtml = '';
+    for (var i = 0; i < n; i++) {
+      lHtml += '<i style="left:' + pct() +
+        ';--d:' + rand(2.4, 5).toFixed(1) + 's' +
+        ';--dl:-' + rand(0, 4).toFixed(1) + 's"></i>';
+    }
+    lights.innerHTML = lHtml;
+
+    var snow = document.getElementById('snow');
+    var flakes = [];
+    var counts = small ? { near: 10, mid: 14, far: 18 } : { near: 16, mid: 22, far: 28 };
+    for (var i = 0; i < counts.near; i++) flakes.push({ size: rand(3, 4.8), dur: rand(6, 9), o: .82 });
+    for (var i = 0; i < counts.mid; i++) flakes.push({ size: rand(2, 3.2), dur: rand(9, 13), o: .65 });
+    for (var i = 0; i < counts.far; i++) flakes.push({ size: rand(1.2, 2.2), dur: rand(14, 19), o: .45 });
+    var sHtml = '';
+    flakes.forEach(function (f) {
+      sHtml += '<i style="left:' + pct() +
+        ';--s:' + f.size.toFixed(1) + 'px' +
+        ';--d:' + f.dur.toFixed(1) + 's' +
+        ';--dl:-' + rand(0, f.dur).toFixed(1) + 's' +
+        ';--x:' + rand(-28, 28).toFixed(0) + 'px' +
+        ';--o:' + f.o + '"></i>';
+    });
+    snow.innerHTML = sHtml;
+  }
+
+  /* ============================================================
+     2. GLIDING SANTA PERIODICALLY
+     ============================================================ */
+  var santaEl = document.getElementById('santa-flight');
+  function launchSanta() {
+    if (!santaEl || reduce || document.hidden) return;
+    santaEl.style.top = rand(6, 20).toFixed(1) + 'vh';
+    santaEl.classList.remove('flying');
+    void santaEl.offsetWidth; // trigger reflow
+    santaEl.classList.add('flying');
+  }
+  if (!reduce) {
+    setTimeout(launchSanta, 3200);
+    setInterval(launchSanta, 28000);
+  }
+
+  /* ============================================================
+     3. ENHANCED LOCKED TILE INTERACTION ("Wait till..." Modal)
+     ============================================================ */
+  var lockModal = document.getElementById('lock-modal');
+  var lockCloseBtn = document.getElementById('lock-close-btn');
+  var lockDayPill = document.getElementById('lock-day-pill');
+  var lockModalTitle = document.getElementById('lock-modal-title');
+  var lockModalDesc = document.getElementById('lock-modal-desc');
+  var lwDays = document.getElementById('lw-days');
+  var lwHours = document.getElementById('lw-hours');
+  var lwMins = document.getElementById('lw-mins');
+
+  var lockedMessages = [
+    "Good things come to those who wait for December magic.",
+    "Santa's elves are still putting the finishing ribbon on this surprise.",
+    "Wrapped in winter starlight — peek back when its morning arrives.",
+    "A little anticipation makes the holiday spirit shine even brighter."
+  ];
+
+  function openLockModal(dayNum) {
+    var A = window.Advent || {};
+    var year = A.EDITION || new Date().getFullYear();
+    var target = new Date(year, 11, dayNum, 0, 0, 0);
+    var now = new Date();
+    var diff = Math.max(0, target - now);
+
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor(diff / 3600000) % 24;
+    var m = Math.floor(diff / 60000) % 60;
+
+    lockDayPill.textContent = 'DECEMBER ' + dayNum;
+    lockModalTitle.textContent = d === 0
+      ? 'Unlocks Tonight at Midnight'
+      : 'Wait ' + d + (d === 1 ? ' More Day' : ' More Days');
+
+    var randomNote = lockedMessages[dayNum % lockedMessages.length];
+    lockModalDesc.textContent = 'Door #' + dayNum + ' opens on December ' + dayNum + '. ' + randomNote;
+
+    lwDays.textContent = d;
+    lwHours.textContent = h;
+    lwMins.textContent = m;
+
+    lockModal.classList.add('open');
+    lockCloseBtn.focus();
+  }
+
+  function closeLockModal() {
+    lockModal.classList.remove('open');
+  }
+
+  lockCloseBtn.addEventListener('click', closeLockModal);
+  lockModal.addEventListener('click', function (e) {
+    if (e.target === lockModal) closeLockModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lockModal.classList.contains('open')) closeLockModal();
+  });
+
+  // Decorate locked tiles with a crisp padlock badge & intercept clicks cleanly
+  function enhanceLockedTiles() {
+    var grid = document.getElementById('grid');
+    if (!grid) return;
+    var lockedTiles = grid.querySelectorAll('.tile.locked');
+    lockedTiles.forEach(function (tile) {
+      if (tile.dataset.lockEnhanced) return;
+      tile.dataset.lockEnhanced = '1';
+
+      // Ensure tile never hides or fades out
+      tile.style.opacity = '1';
+      tile.style.display = 'grid';
+
+      var badge = document.createElement('span');
+      badge.className = 'tile-lock-badge';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+      tile.appendChild(badge);
+    });
+  }
+
+  // Capture-phase click handler so locked tiles trigger the animated lock modal instead of disappearing
+  document.getElementById('grid').addEventListener('click', function (e) {
+    var tile = e.target.closest('.tile.locked');
+    if (!tile) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    tile.classList.remove('lock-jiggle');
+    void tile.offsetWidth;
+    tile.classList.add('lock-jiggle');
+
+    var b = tile.querySelector('b');
+    var dayNum = parseInt(tile.dataset.day || (b ? b.textContent : '1'), 10) || 1;
+    setTimeout(function () {
+      openLockModal(dayNum);
+    }, 180);
+  }, true);
+
+  enhanceLockedTiles();
+  var observer = new MutationObserver(enhanceLockedTiles);
+  observer.observe(document.getElementById('grid'), { childList: true, subtree: true });
+
+  /* ============================================================
+     4. JOURNEY, EMOTIONAL COPY & COUNTDOWN
+     ============================================================ */
+  var A = window.Advent;
+  if (!A || !A.DAYS) return;
+
+  var journeyCount = document.getElementById('journey-count');
+  var journeyFill = document.getElementById('journey-fill');
+  var journeyBar = document.getElementById('journey-bar');
+  var journeySub = document.getElementById('journey-sub');
+  var calendarCount = document.getElementById('calendar-count');
+  var countdown = document.getElementById('countdown');
+  var cdDays = document.getElementById('cd-days');
+  var cdHours = document.getElementById('cd-hours');
+  var cdMins = document.getElementById('cd-mins');
+  var welcomeEl = document.getElementById('welcome');
+
+  // Time-of-day emotional warmth
+  var hr = new Date().getHours();
+  if (welcomeEl) {
+    if (hr >= 5 && hr < 12) {
+      welcomeEl.textContent = 'Good morning — pour something warm and unwrap today’s quiet moment of wonder.';
+    } else if (hr >= 12 && hr < 18) {
+      welcomeEl.textContent = 'Take a peaceful pause this afternoon — a little Christmas warmth awaits behind each door.';
+    } else {
+      welcomeEl.textContent = 'Cozy up under the winter stars — open a door and let a little magic into your evening.';
+    }
+  }
+
+  function refreshJourney() {
+    var open = A.unlocked();
+    journeyCount.innerHTML = open + '<small>/ 25</small>';
+    journeyFill.style.width = (open / 25 * 100) + '%';
+    journeyBar.setAttribute('aria-valuenow', String(open));
+
+    var left = 25 - open;
+    if (open === 0) {
+      journeySub.innerHTML = 'Your first keepsake awaits on <strong>December 1</strong>.';
+    } else if (open < 12) {
+      journeySub.innerHTML = '<strong>' + open + '</strong> ' + (open === 1 ? 'memory' : 'memories') + ' unwrapped — <strong>' + left + '</strong> still glowing ahead.';
+    } else if (open < 25) {
+      journeySub.innerHTML = 'Over halfway there! <strong>' + open + '</strong> unwrapped, <strong>' + left + '</strong> left until Christmas.';
+    } else {
+      journeySub.innerHTML = '<strong>All 25 keepsakes</strong> are open. Wishing you the merriest Christmas.';
+    }
+
+    calendarCount.textContent = open + ' of 25 unlocked';
+
+    var now = new Date();
+    var xmasYear = now.getMonth() === 11 && now.getDate() > 25 ? now.getFullYear() + 1 : now.getFullYear();
+    var xmas = new Date(xmasYear, 11, 25, 0, 0, 0);
+    var diff = xmas - now;
+    if (diff > 0) {
+      countdown.hidden = false;
+      cdDays.textContent = Math.floor(diff / 86400000);
+      cdHours.textContent = Math.floor(diff / 3600000) % 24;
+      cdMins.textContent = Math.floor(diff / 60000) % 60;
+    } else {
+      countdown.hidden = true;
+    }
+  }
+
+  refreshJourney();
+  setInterval(function () {
+    if (!document.hidden) refreshJourney();
+  }, 30000);
+})();
+</script>
 </body>
 </html>
