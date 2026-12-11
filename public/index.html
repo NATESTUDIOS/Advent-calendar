@@ -70,7 +70,6 @@ body{
   background:radial-gradient(ellipse 140% 70% at var(--moon-x) -8%, var(--sky-top) 0%, var(--sky-mid) 36%, var(--sky-low) 64%, var(--sky-bottom) 100%);
   transition:background 1s ease;
 }
-/* Subtle Aurora / Atmospheric Ribbon */
 #scenery .aurora{
   position:absolute;inset:-10% -20% 45% -20%;
   background:
@@ -84,7 +83,6 @@ body{
   0%{transform:translateX(-3%) scale(1)}
   100%{transform:translateX(4%) scale(1.06)}
 }
-/* Moon & Halo */
 #scenery .moon-halo{
   position:absolute;left:var(--moon-x);top:-10vmax;transform:translateX(-50%);
   width:52vmax;height:52vmax;border-radius:50%;
@@ -103,7 +101,6 @@ body{
 @keyframes moonBreathe{
   to{opacity:.65;transform:translateX(-50%) scale(1.06)}
 }
-/* Starfield */
 #scenery .stars{position:absolute;inset:0 0 40% 0}
 #scenery .stars i{
   position:absolute;border-radius:50%;
@@ -114,18 +111,15 @@ body{
   0%,100%{opacity:.15;transform:scale(.8)}
   50%{opacity:.95;transform:scale(1.2)}
 }
-/* Dynamic SVG Horizon Ridges */
 #scenery .horizon-svg{
   position:absolute;left:0;right:0;bottom:0;
   width:100%;height:34vh;
   display:block;
 }
-/* Ground Mist */
 #scenery .mist{
   position:absolute;left:0;right:0;bottom:0;height:22vh;
   background:linear-gradient(180deg, transparent 0%, rgba(5,12,18,.65) 48%, rgba(3,8,15,.96) 100%);
 }
-/* Village Lights */
 #scenery .lights{
   position:absolute;left:0;right:0;bottom:13vh;height:5vh;
 }
@@ -205,7 +199,6 @@ main{
   padding:10px 16px 32px;
 }
 
-/* Header */
 .ornament-top{
   display:block;margin:2px auto 6px;
   width:28px;height:28px;
@@ -279,7 +272,7 @@ h1{
 }
 
 /* ============================================================
-   JOURNEY CARD (Compact & Rich)
+   JOURNEY CARD
    ============================================================ */
 .journey{
   position:relative;
@@ -409,7 +402,6 @@ h1{
 .tile[data-p="1"]{--pat:repeating-linear-gradient(45deg,var(--ac) 0 1px,transparent 1px 8px)}
 .tile[data-p="2"]{--pat:radial-gradient(circle at 50% 120%,var(--ac),transparent 60%)}
 
-/* Opened golden dot */
 .tile:not(.locked)::after{
   content:"";position:absolute;top:6px;right:6px;z-index:2;
   width:5px;height:5px;border-radius:50%;
@@ -432,7 +424,6 @@ h1{
   filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));
 }
 
-/* Unlocked hover & active */
 .tile:not(.locked):hover{
   transform:rotate(0deg) translateY(-3px) scale(1.04);
   border-color:rgba(244,210,122,.65);
@@ -441,16 +432,11 @@ h1{
     0 0 0 1.5px rgba(244,210,122,.4),
     inset 0 1px 0 rgba(255,255,255,.22);
 }
-.tile:not(.locked):active{
-  transform:scale(.95);
-}
-.tile:focus-visible{
-  outline:2.5px solid var(--gold);
-  outline-offset:3px;
-}
+.tile:not(.locked):active{transform:scale(.95)}
+.tile:focus-visible{outline:2.5px solid var(--gold);outline-offset:3px}
 
 /* ============================================================
-   LOCKED TILES — Visible, Mysterious & Interactive
+   LOCKED TILES
    ============================================================ */
 .tile.locked{
   opacity:1;
@@ -474,7 +460,6 @@ h1{
 }
 .tile-lock-badge svg{width:9px;height:9px}
 
-/* Lock Jiggle Animation when clicked */
 .tile.lock-jiggle{
   animation:lockJiggle .55s cubic-bezier(.36,.07,.19,.97) both !important;
 }
@@ -487,7 +472,6 @@ h1{
   75%{transform:rotate(calc(var(--rot) - 2deg))}
 }
 
-/* Today's Tile */
 .tile.today{
   border-color:var(--gold);
   box-shadow:
@@ -516,7 +500,6 @@ h1{
   text-shadow:0 1px 4px rgba(0,0,0,.7);
 }
 
-/* Harmonized Tile Numeral Fonts */
 .f-script,.f-lobster{--hf:'Playfair Display',serif;font-style:italic}
 .f-serif,.f-corm,.f-fredoka{--hf:'Playfair Display',serif}
 .f-cinzel{--hf:'Cinzel',serif}
@@ -537,7 +520,151 @@ footer::before{
 }
 
 /* ============================================================
-   BEAUTIFUL "WAIT TILL..." LOCK MODAL
+   GLASS TRANSLUCENT CHRISTMAS ONBOARDING DIALOG
+   (Step 1: Install App -> Step 2: Allow Notifications)
+   ============================================================ */
+.onboard-backdrop{
+  position:fixed;inset:0;z-index:30;
+  background:rgba(3,9,14,.62);
+  backdrop-filter:blur(14px) saturate(130%);
+  -webkit-backdrop-filter:blur(14px) saturate(130%);
+  display:grid;place-items:center;
+  padding:18px;
+  opacity:0;pointer-events:none;
+  transition:opacity .35s ease;
+}
+.onboard-backdrop.open{
+  opacity:1;pointer-events:auto;
+}
+.onboard-dialog{
+  position:relative;
+  width:100%;max-width:390px;
+  padding:28px 24px 24px;
+  border-radius:28px;
+  text-align:center;
+  color:var(--cream);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(244,210,122,.16), transparent 60%),
+    linear-gradient(155deg, rgba(16,46,37,.68) 0%, rgba(8,20,28,.78) 100%);
+  border:1px solid rgba(244,210,122,.42);
+  box-shadow:
+    0 28px 70px rgba(0,0,0,.65),
+    0 0 40px rgba(244,210,122,.12),
+    inset 0 1px 0 rgba(255,255,255,.22);
+  transform:translateY(18px) scale(.95);
+  transition:transform .38s cubic-bezier(.2,.9,.28,1);
+  overflow:hidden;
+}
+.onboard-backdrop.open .onboard-dialog{
+  transform:translateY(0) scale(1);
+}
+
+/* Festive corner holly / star accents inside glass dialog */
+.onboard-wreath-bar{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-bottom:14px;
+  font-family:var(--font-label);font-size:.58rem;font-weight:600;
+  letter-spacing:.26em;color:var(--gold-soft);
+}
+.onboard-wreath-bar span.line{
+  height:1px;width:28px;
+  background:linear-gradient(90deg, transparent, rgba(244,210,122,.65), transparent);
+}
+
+/* Step indicator pills */
+.step-dots{
+  display:flex;justify-content:center;gap:8px;
+  margin-bottom:16px;
+}
+.step-dot{
+  width:24px;height:4px;border-radius:99px;
+  background:rgba(255,255,255,.18);
+  transition:background .25s ease, width .25s ease;
+}
+.step-dot.active{
+  width:38px;
+  background:linear-gradient(90deg, var(--gold-deep), var(--gold));
+  box-shadow:0 0 10px rgba(244,210,122,.65);
+}
+
+.onboard-logo-ring{
+  position:relative;
+  width:76px;height:76px;margin:0 auto 14px;
+  border-radius:22px;
+  padding:3px;
+  background:linear-gradient(145deg, #fff3c4, var(--gold), var(--gold-deep));
+  box-shadow:0 10px 26px rgba(0,0,0,.45), 0 0 24px rgba(244,210,122,.28);
+}
+.onboard-logo-ring img{
+  width:100%;height:100%;
+  object-fit:cover;
+  border-radius:19px;
+  display:block;
+}
+.onboard-bell-badge{
+  position:absolute;bottom:-6px;right:-6px;
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(145deg, #b81d32, #7a101e);
+  border:1.5px solid var(--gold);
+  display:grid;place-items:center;
+  color:var(--gold);
+  box-shadow:0 4px 12px rgba(0,0,0,.45);
+}
+
+.onboard-dialog h2{
+  font-family:var(--font-display);font-weight:700;
+  font-size:1.65rem;line-height:1.15;
+  color:var(--cream);
+  margin-bottom:8px;
+}
+.onboard-dialog p.onboard-copy{
+  font-size:.88rem;line-height:1.52;
+  color:rgba(255,248,236,.84);
+  margin-bottom:16px;
+}
+.onboard-hint{
+  font-size:.76rem;line-height:1.45;
+  color:var(--mist);
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(244,210,122,.2);
+  border-radius:14px;
+  padding:10px 12px;
+  margin-bottom:16px;
+  display:none;
+}
+.onboard-hint.show{display:block}
+
+.onboard-primary-btn{
+  width:100%;padding:13px 20px;
+  border-radius:99px;
+  border:1px solid #ffe599;
+  background:linear-gradient(180deg, #f7dc8b 0%, #d4a342 100%);
+  color:#081812;
+  font:700 .72rem var(--font-label);
+  letter-spacing:.2em;
+  cursor:pointer;
+  box-shadow:0 8px 24px rgba(244,210,122,.32);
+  transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.onboard-primary-btn:hover{
+  filter:brightness(1.05);
+  box-shadow:0 10px 28px rgba(244,210,122,.45);
+}
+.onboard-primary-btn:active{transform:scale(.97)}
+
+.onboard-secondary-btn{
+  margin-top:10px;
+  background:none;border:none;
+  color:rgba(199,229,214,.72);
+  font-family:var(--font-body);font-size:.78rem;
+  text-decoration:underline;text-underline-offset:3px;
+  cursor:pointer;
+  display:none;
+}
+.onboard-secondary-btn.show{display:inline-block}
+
+/* ============================================================
+   LOCKED DAY MODAL
    ============================================================ */
 .lock-modal-backdrop{
   position:fixed;inset:0;z-index:20;
@@ -620,9 +747,7 @@ footer::before{
   background:rgba(0,0,0,.32);
   border:1px solid rgba(244,210,122,.18);
 }
-.lock-wait-unit{
-  min-width:54px;
-}
+.lock-wait-unit{min-width:54px}
 .lock-wait-unit b{
   display:block;
   font-family:var(--font-display);font-size:1.45rem;font-weight:700;
@@ -692,32 +817,25 @@ footer::before{
 <!-- ========== GLIDING SANTA & REINDEER ========== -->
 <div id="santa-flight" aria-hidden="true">
   <svg viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <!-- Stardust trail -->
     <path d="M2 46 Q 42 42, 74 44" stroke="url(#trailGrad)" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 5"/>
-    <!-- Sleigh -->
     <path d="M58 46 C64 46, 68 36, 76 36 L98 36 C103 36, 106 42, 106 46 Z" fill="#f4d27a"/>
     <path d="M52 50 Q78 52, 112 48 M64 46 L62 50 M98 46 L100 50" stroke="#f4d27a" stroke-width="2" stroke-linecap="round"/>
-    <!-- Santa silhouette -->
     <circle cx="84" cy="28" r="5" fill="#fff6e6"/>
     <path d="M77 36 C77 31, 91 31, 91 36 Z" fill="#f4d27a"/>
     <path d="M81 24 L86 20 L88 25 Z" fill="#f4d27a"/>
-    <!-- Reins -->
     <path d="M104 39 Q142 42, 224 34" stroke="rgba(244,210,122,0.55)" stroke-width="1"/>
-    <!-- Reindeer 1 (Back) -->
     <g transform="translate(142,24)">
       <ellipse cx="14" cy="14" rx="9" ry="4.5" fill="#f4d27a"/>
       <path d="M20 12 L25 5 L29 6 L24 14 Z" fill="#f4d27a"/>
       <path d="M25 5 L24 0 M26 5 L29 1" stroke="#f4d27a" stroke-width="1.3" stroke-linecap="round"/>
       <path d="M8 17 L5 25 M12 18 L11 26 M18 17 L21 25 M21 16 L25 23" stroke="#f4d27a" stroke-width="1.6" stroke-linecap="round"/>
     </g>
-    <!-- Reindeer 2 (Middle) -->
     <g transform="translate(182,20)">
       <ellipse cx="14" cy="14" rx="9" ry="4.5" fill="#f4d27a"/>
       <path d="M20 12 L25 5 L29 6 L24 14 Z" fill="#f4d27a"/>
       <path d="M25 5 L24 0 M26 5 L29 1" stroke="#f4d27a" stroke-width="1.3" stroke-linecap="round"/>
       <path d="M8 17 L5 25 M12 18 L11 26 M18 17 L21 25 M21 16 L25 23" stroke="#f4d27a" stroke-width="1.6" stroke-linecap="round"/>
     </g>
-    <!-- Reindeer 3 (Rudolph Lead) -->
     <g transform="translate(220,16)">
       <ellipse cx="14" cy="14" rx="9" ry="4.5" fill="#f4d27a"/>
       <path d="M20 12 L25 5 L29 6 L24 14 Z" fill="#f4d27a"/>
@@ -785,6 +903,37 @@ footer::before{
   <footer>One door a day, crafted with warmth. Come back tomorrow for the next.</footer>
 </main>
 
+<!-- ========== GLASS TRANSLUCENT CHRISTMAS ONBOARDING DIALOG ========== -->
+<div class="onboard-backdrop" id="onboard-backdrop" role="dialog" aria-modal="true" aria-labelledby="onboard-title">
+  <div class="onboard-dialog">
+    <div class="onboard-wreath-bar">
+      <span class="line"></span>
+      <span id="onboard-step-label">STEP 1 OF 2 • INSTALL</span>
+      <span class="line"></span>
+    </div>
+
+    <div class="step-dots" aria-hidden="true">
+      <span class="step-dot active" id="dot-1"></span>
+      <span class="step-dot" id="dot-2"></span>
+    </div>
+
+    <div class="onboard-logo-ring">
+      <img src="/assets/logo.jpg" alt="25 Days of Christmas">
+      <span class="onboard-bell-badge" id="onboard-badge" aria-hidden="true">✦</span>
+    </div>
+
+    <h2 id="onboard-title">Bring the Magic Home</h2>
+    <p class="onboard-copy" id="onboard-copy">
+      Install <strong>25 Days of Christmas</strong> to unwrap each daily festive keepsake right from your screen.
+    </p>
+
+    <div class="onboard-hint" id="onboard-hint"></div>
+
+    <button type="button" class="onboard-primary-btn" id="onboard-action-btn">INSTALL THE APP</button>
+    <button type="button" class="onboard-secondary-btn" id="onboard-secondary-btn">Continue to Notifications</button>
+  </div>
+</div>
+
 <!-- ========== LOCKED DAY MODAL ========== -->
 <div class="lock-modal-backdrop" id="lock-modal" role="dialog" aria-modal="true" aria-labelledby="lock-modal-title">
   <div class="lock-modal">
@@ -820,6 +969,161 @@ footer::before{
   var small = innerWidth < 600;
   function rand(a, b) { return a + Math.random() * (b - a); }
   function pct() { return (Math.random() * 100).toFixed(1) + '%'; }
+
+  /* ============================================================
+     0. GLASS CHRISTMAS ONBOARDING: INSTALL -> NOTIFICATIONS
+     ============================================================ */
+  var deferredPrompt = null;
+  var INSTALL_KEY = 'xmas_app_installed_step_done';
+  var onboardBackdrop = document.getElementById('onboard-backdrop');
+  var stepLabel = document.getElementById('onboard-step-label');
+  var dot1 = document.getElementById('dot-1');
+  var dot2 = document.getElementById('dot-2');
+  var badgeEl = document.getElementById('onboard-badge');
+  var titleEl = document.getElementById('onboard-title');
+  var copyEl = document.getElementById('onboard-copy');
+  var hintEl = document.getElementById('onboard-hint');
+  var actionBtn = document.getElementById('onboard-action-btn');
+  var secondaryBtn = document.getElementById('onboard-secondary-btn');
+
+  var currentStep = 'install'; // 'install' | 'notify'
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var installBtn = document.getElementById('install');
+    if (installBtn) installBtn.style.display = 'inline-block';
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    localStorage.setItem(INSTALL_KEY, '1');
+    if (currentStep === 'install') {
+      goToNotifyStep('Installed! Now allow daily Christmas notifications to open your calendar.');
+    }
+  });
+
+  function isStandaloneMode() {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true ||
+      localStorage.getItem(INSTALL_KEY) === '1';
+  }
+
+  function hasNotificationPermission() {
+    return typeof Notification !== 'undefined' && Notification.permission === 'granted';
+  }
+
+  function goToInstallStep() {
+    currentStep = 'install';
+    stepLabel.textContent = 'STEP 1 OF 2 • INSTALL';
+    dot1.classList.add('active');
+    dot2.classList.remove('active');
+    badgeEl.textContent = '🎄';
+    titleEl.textContent = 'Bring the Magic Home';
+    copyEl.innerHTML = 'Install <strong>25 Days of Christmas</strong> first so you can unwrap every festive door right from your home screen.';
+    actionBtn.textContent = 'INSTALL THE APP';
+    hintEl.classList.remove('show');
+    secondaryBtn.classList.remove('show');
+    onboardBackdrop.classList.add('open');
+  }
+
+  function goToNotifyStep(customHint) {
+    currentStep = 'notify';
+    stepLabel.textContent = 'STEP 2 OF 2 • NOTIFICATIONS';
+    dot1.classList.remove('active');
+    dot2.classList.add('active');
+    badgeEl.textContent = '🔔';
+    titleEl.textContent = 'Allow Daily Reminders';
+    copyEl.innerHTML = 'Allow notifications so we can whisper when a new <strong>Christmas door</strong> opens each day.';
+    actionBtn.textContent = 'ALLOW NOTIFICATIONS';
+    if (customHint) {
+      hintEl.textContent = customHint;
+      hintEl.classList.add('show');
+    } else {
+      hintEl.classList.remove('show');
+    }
+    secondaryBtn.classList.remove('show');
+    onboardBackdrop.classList.add('open');
+  }
+
+  function finishOnboarding() {
+    onboardBackdrop.classList.remove('open');
+    if (window.AdventNotify && typeof window.AdventNotify.syncLabel === 'function') {
+      window.AdventNotify.syncLabel();
+    }
+  }
+
+  actionBtn.addEventListener('click', async function () {
+    if (currentStep === 'install') {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        var choice = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        localStorage.setItem(INSTALL_KEY, '1');
+        if (choice && choice.outcome === 'accepted') {
+          goToNotifyStep('App installed! Next, allow notifications to enter the calendar.');
+        } else {
+          goToNotifyStep('You can finish installing anytime — now allow notifications to open the app.');
+        }
+      } else {
+        // Fallback when browser doesn't fire beforeinstallprompt (e.g. iOS Safari or desktop)
+        localStorage.setItem(INSTALL_KEY, '1');
+        hintEl.textContent = 'Tip: On iPhone/Safari tap Share → "Add to Home Screen", or use your browser menu to install. Ready for notifications!';
+        hintEl.classList.add('show');
+        secondaryBtn.textContent = 'I’ve Installed — Continue to Notifications';
+        secondaryBtn.classList.add('show');
+        actionBtn.textContent = 'CONTINUE TO NOTIFICATIONS';
+        currentStep = 'notify-ready';
+      }
+      return;
+    }
+
+    if (currentStep === 'notify-ready') {
+      goToNotifyStep('One last step: tap "Allow Notifications" below to unlock your calendar.');
+      return;
+    }
+
+    if (currentStep === 'notify') {
+      if (typeof Notification === 'undefined' || typeof Notification.requestPermission !== 'function') {
+        finishOnboarding();
+        return;
+      }
+      try {
+        var perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          if (window.AdventNotify && typeof window.AdventNotify.enable === 'function') {
+            try { window.AdventNotify.enable(); } catch (err) {}
+          }
+          finishOnboarding();
+        } else if (perm === 'denied') {
+          hintEl.textContent = 'Notifications are blocked in your browser settings. Please allow notifications in site settings to enable daily reminders.';
+          hintEl.classList.add('show');
+          secondaryBtn.textContent = 'Enter Calendar Anyway';
+          secondaryBtn.classList.add('show');
+        } else {
+          hintEl.textContent = 'Notifications are required to complete setup — please tap "Allow Notifications" and choose Allow.';
+          hintEl.classList.add('show');
+        }
+      } catch (err) {
+        finishOnboarding();
+      }
+    }
+  });
+
+  secondaryBtn.addEventListener('click', function () {
+    if (currentStep === 'notify-ready') {
+      goToNotifyStep();
+    } else if (currentStep === 'notify') {
+      finishOnboarding();
+    }
+  });
+
+  // Start onboarding flow on load unless already installed & notifications granted
+  if (!isStandaloneMode()) {
+    goToInstallStep();
+  } else if (!hasNotificationPermission()) {
+    goToNotifyStep();
+  }
 
   /* ============================================================
      1. UNIQUE SCENERY ON EVERY VISIT
@@ -867,7 +1171,6 @@ footer::before{
     }
   ];
 
-  // Pick a scene different from the previous visit
   var lastIdx = parseInt(sessionStorage.getItem('advent_scene_idx') || '-1', 10);
   var sceneIdx = Math.floor(Math.random() * scenes.length);
   if (sceneIdx === lastIdx) sceneIdx = (sceneIdx + 1) % scenes.length;
@@ -887,7 +1190,6 @@ footer::before{
   var eyebrowEl = document.getElementById('scenery-name');
   if (eyebrowEl) eyebrowEl.textContent = scene.name;
 
-  // Generate unique procedural horizon SVG (mountains, pines, or rolling hills)
   var horizonSvg = document.getElementById('horizon-svg');
   if (horizonSvg) {
     var farPts = ['0,320'];
@@ -923,7 +1225,6 @@ footer::before{
       trees;
   }
 
-  /* ---------- Stars, Lights, Snow & Sparkles ---------- */
   if (!reduce) {
     var starsEl = document.getElementById('scenery-stars');
     var starHtml = '';
@@ -971,7 +1272,7 @@ footer::before{
     if (!santaEl || reduce || document.hidden) return;
     santaEl.style.top = rand(6, 20).toFixed(1) + 'vh';
     santaEl.classList.remove('flying');
-    void santaEl.offsetWidth; // trigger reflow
+    void santaEl.offsetWidth;
     santaEl.classList.add('flying');
   }
   if (!reduce) {
@@ -1037,7 +1338,6 @@ footer::before{
     if (e.key === 'Escape' && lockModal.classList.contains('open')) closeLockModal();
   });
 
-  // Decorate locked tiles with a crisp padlock badge & intercept clicks cleanly
   function enhanceLockedTiles() {
     var grid = document.getElementById('grid');
     if (!grid) return;
@@ -1045,8 +1345,6 @@ footer::before{
     lockedTiles.forEach(function (tile) {
       if (tile.dataset.lockEnhanced) return;
       tile.dataset.lockEnhanced = '1';
-
-      // Ensure tile never hides or fades out
       tile.style.opacity = '1';
       tile.style.display = 'grid';
 
@@ -1058,7 +1356,6 @@ footer::before{
     });
   }
 
-  // Capture-phase click handler so locked tiles trigger the animated lock modal instead of disappearing
   document.getElementById('grid').addEventListener('click', function (e) {
     var tile = e.target.closest('.tile.locked');
     if (!tile) return;
@@ -1097,7 +1394,6 @@ footer::before{
   var cdMins = document.getElementById('cd-mins');
   var welcomeEl = document.getElementById('welcome');
 
-  // Time-of-day emotional warmth
   var hr = new Date().getHours();
   if (welcomeEl) {
     if (hr >= 5 && hr < 12) {
