@@ -9,10 +9,12 @@ const SHELL_CACHE = 'advent-shell-' + VERSION;
 const RUNTIME_CACHE = 'advent-runtime-' + VERSION;
 const MAX_RUNTIME = 140;
 
-const SHELL = ['./', 'index.html', 'view.html', 'manifest.json', 'js/calendar.js', 'js/view.js', 'js/notify.js', 'data/days.js'];
+const SHELL = ['./', 'index.html', 'view.html', 'manifest.json', 'js/calendar.js', 'js/view.js', 'js/notify.js', '/assets/logo.jpg', 'data/days.js']
+  
+  ;
 
-const NOTIFY_ICON = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 fill=%22%230b2a22%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22190%22 fill=%22%239b1c2c%22/%3E%3Cpolygon fill=%22%23f4d27a%22 points=%22256,136 285.4,215.5 370.1,218.9 303.6,271.5 326.5,353.1 256,306 185.5,353.1 208.4,271.5 141.9,218.9 226.6,215.5%22/%3E%3C/svg%3E';
-const NOTIFY_BADGE = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22%3E%3Crect width=%2296%22 height=%2296%22 rx=%2216%22 fill=%22%230b2a22%22/%3E%3Ccircle cx=%2248%22 cy=%2248%22 r=%2230%22 fill=%22%239b1c2c%22/%3E%3C/svg%3E';
+const NOTIFY_ICON = '/assets/logo.jpg';
+const NOTIFY_BADGE = '/assets/logo.jpg';
 
 /* ============ lifecycle ============ */
 self.addEventListener('install', (event) => {

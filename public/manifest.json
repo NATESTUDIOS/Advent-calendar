@@ -12,15 +12,15 @@
   "categories": ["lifestyle", "entertainment"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230b2a22'/%3E%3Ccircle cx='256' cy='256' r='190' fill='%239b1c2c'/%3E%3Cpolygon fill='%23f4d27a' points='256,136 285.4,215.5 370.1,218.9 303.6,271.5 326.5,353.1 256,306 185.5,353.1 208.4,271.5 141.9,218.9 226.6,215.5'/%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "assets/logo.jpg",
+      "sizes": "192x192 512x512 1280x1280",
+      "type": "image/jpg",
       "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230b2a22'/%3E%3Ccircle cx='256' cy='256' r='150' fill='%239b1c2c'/%3E%3Cpolygon fill='%23f4d27a' points='256,166 277,223 337,225 290,262 306,320 256,287 206,320 222,262 175,225 235,223'/%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "assets/logo.jpg",
+      "sizes": "192x192 512x512 1280x1280",
+      "type": "image/jpg",
       "purpose": "maskable"
     }
   ]
