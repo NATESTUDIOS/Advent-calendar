@@ -6,7 +6,7 @@
   var open = A.unlocked();
 
   // Gate: invalid, or still locked (typed URL, shared link, history) → back to the calendar.
-  if (n < 1 || n > 25 || n > open) { location.replace('./'); return; }
+  if (n < 1 || n > 25 || n > open) { location.replace('home'); return; }
 
   var d = A.DAYS[n - 1];
   var scene = document.getElementById('scene');
@@ -141,7 +141,7 @@
     '</div>' +
     '<nav class="bar" aria-label="Day navigation">' +
       '<a id="prev" ' + (prev ? 'href="' + prev + '"' : 'aria-disabled="true"') + ' aria-label="Previous day">' + ico.l + '</a>' +
-      '<a href="./" aria-label="Back to calendar">' + ico.h + '</a>' +
+      '<a href="home" aria-label="Back to calendar">' + ico.h + '</a>' +
       '<button id="share" type="button" aria-label="Share this day">' + ico.s + '</button>' +
       '<a id="next" ' + (next ? 'href="' + next + '"' : 'aria-disabled="true"') + ' aria-label="Next day">' + ico.r + '</a>' +
     '</nav>';
@@ -179,7 +179,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowLeft') go(prev);
     else if (e.key === 'ArrowRight') go(next);
-    else if (e.key === 'Escape') go('./');
+    else if (e.key === 'Escape') go('home');
   });
 
   /* ---------- share ---------- */
